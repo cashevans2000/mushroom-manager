@@ -134,9 +134,13 @@ window.mmConnect = () => new Promise(resolve => {
     return resolve(null);
   }
   const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true } });
-  let done = false;
+  let done = false, entering = false;
   async function enter(session) {
-    if (done || !session) return;
+    if (done || entering || !session) return;
+    entering = true;
+    try { await enterNow(session); } finally { entering = false; }
+  }
+  async function enterNow(session) {
     gateMsg('Opening your books…');
     const { data: ok, error } = await sb.rpc('join_business');
     if (error) { gateMsg("Can't reach the books right now. Check your connection and try again.", true); showGate('in'); return; }
@@ -172,6 +176,7 @@ window.mmConnect = () => new Promise(resolve => {
   });
   $('signout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
   sb.auth.getSession().then(({ data }) => data.session ? enter(data.session) : showGate('in'));
-  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN') enter(session); });
+  // run outside the auth callback: calling Supabase inside it can stall sign-in
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN') setTimeout(() => enter(session), 0); });
 });
 }
