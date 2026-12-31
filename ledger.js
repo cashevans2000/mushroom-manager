@@ -104,3 +104,66 @@ export function check(before, after) {
   const a = replay(before), b = replay(after);
   return { ok: b.shortMg === 0 || b.shortMg <= a.shortMg, result: b };
 }
+
+// ---------- insights ----------
+const pad2 = n => String(n).padStart(2, '0');
+// Local calendar day of an ISO time, like "2026-12-31".
+export const dayKey = iso => { const d = new Date(iso); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+// Start of the local day `daysBack` days before now, as an ISO time.
+export const daysAgoISO = (daysBack, now = new Date()) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysBack).toISOString();
+
+// Revenue, cost and profit for active entries on or after `fromISO` (all time when null).
+// Costs come from the full replay `r`, so a period's numbers add up to the all-time ones.
+export function periodStats(txns, r, fromISO) {
+  let revenue = 0, costSold = 0, costUsed = 0, soldMg = 0, usedMg = 0, boughtMg = 0, spent = 0, sales = 0;
+  for (const t of txns) {
+    if (t.status === 'reversed' || (fromISO && t.at < fromISO)) continue;
+    const cost = r.per[t.id]?.cost || 0;
+    if (t.type === 'sale') { revenue += t.cents; costSold += cost; soldMg += t.mg; sales++; }
+    else if (t.type === 'usage') { costUsed += cost; usedMg += t.mg; }
+    else { boughtMg += t.mg; spent += t.cents; }
+  }
+  const gross = revenue - costSold - costUsed;
+  return {
+    revenue, costSold, costUsed, gross, soldMg, usedMg, boughtMg, spent, sales,
+    marginBp: revenue > 0 ? Math.round(gross * 10000 / revenue) : null,
+    avgMills: soldMg > 0 ? Number(divRound(BigInt(revenue) * 10000n, BigInt(soldMg))) : null,
+    avgSaleCents: sales ? Math.round(revenue / sales) : null,
+  };
+}
+
+// One point per local day from `fromISO` to today: revenue and gross profit that day.
+export function dailySeries(txns, r, days, now = new Date()) {
+  const out = [], idx = {};
+  for (let i = days - 1; i >= 0; i--) {
+    const k = dayKey(daysAgoISO(i, now));
+    idx[k] = out.length; out.push({ day: k, revenue: 0, profit: 0, soldMg: 0 });
+  }
+  for (const t of txns) {
+    if (t.status === 'reversed' || t.type === 'purchase') continue;
+    const p = out[idx[dayKey(t.at)]];
+    if (!p) continue;
+    const cost = r.per[t.id]?.cost || 0;
+    if (t.type === 'sale') { p.revenue += t.cents; p.profit += t.cents - cost; p.soldMg += t.mg; }
+    else p.profit -= cost;
+  }
+  return out;
+}
+
+// Grams on hand after every active entry, oldest first.
+export function inventorySeries(txns) {
+  let bal = 0;
+  return sortTx(txns.filter(t => t.status !== 'reversed')).map(t => {
+    bal += t.type === 'purchase' ? t.mg : -t.mg;
+    return { at: t.at, mg: bal };
+  });
+}
+
+// How many days the stock on hand lasts at the last 30 days' pace of sales and usage.
+export function daysOfStock(txns, onHand, now = new Date()) {
+  const from = daysAgoISO(29, now);
+  let out = 0;
+  for (const t of txns) if (t.status !== 'reversed' && t.type !== 'purchase' && t.at >= from) out += t.mg;
+  if (!out || onHand <= 0) return null;
+  return Math.round(onHand / (out / 30));
+}

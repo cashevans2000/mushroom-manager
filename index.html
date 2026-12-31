@@ -4,232 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mushroom Manager</title>
-<meta name="claude:search" content="A mobile business app for a two-partner gourmet mushroom business. Partners record purchases, sales and inventory used, and see grams on hand, revenue, gross profit and each partner's payout update live. Dark forest-green and white design with a bottom tab bar and a permanent transaction ledger with edit and reverse. Like a small point-of-sale and bookkeeping app.">
+<meta name="description" content="Inventory, sales and partner profit sharing for a two-partner gourmet mushroom business.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mushrooms">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0e2418">
+<meta name="theme-color" content="#08180f">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
-<style>
-:root{--bg:#0e2418;--panel:#163424;--panel2:#1d402d;--line:rgba(255,255,255,.13);--ink:#fff;--muted:rgba(255,255,255,.7);--moss:#a9e2b2;--red:#ffab9a;--gold:#f1d98a;--green:#0e2418}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;color-scheme:dark}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--moss);outline-offset:2px}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
-.top h1{font-size:18px;font-weight:800;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top svg{flex:none}
-.gate{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 20px 40px}
-.gate[hidden]{display:none}
-.gate .in{max-width:420px;margin:0 auto}
-.gate .logo{display:flex;align-items:center;gap:12px;margin-bottom:34px}
-.gate .logo b{font-size:24px;font-weight:800;letter-spacing:-.01em}
-.gate h2{font-size:30px;margin:0 0 18px}
-.gate .msg{font-weight:700;min-height:1.5em;margin:0 0 14px;color:var(--moss)}
-.gate .msg.bad{color:var(--red)}
-.linkbtn{background:none;border:0;color:#fff;text-decoration:underline;font-weight:700;padding:12px 0;min-height:44px;font-size:16px}
-body.gated main,body.gated nav.tabs{visibility:hidden}
-main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
-section[data-view]{display:none}
-section[data-view].on{display:block}
-.banner{display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:15px}
-.banner.on{display:block}
-.banner.bad{border-color:var(--red);color:#fff}
-.hero{padding:22px 4px 6px}
-.hero .lbl{color:var(--muted);font-size:15px;font-weight:600}
-.hero .big{font-size:clamp(52px,16vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:6px 0 8px;font-variant-numeric:tabular-nums}
-.hero .big small{font-size:.42em;font-weight:700;margin-left:6px;color:var(--muted)}
-.hero .sub{color:var(--muted);font-size:15px}
-.acts{display:grid;gap:10px;margin:18px 0 22px}
-.act{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:12px 18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-size:19px;font-weight:800;text-align:left}
-.act.main{background:#fff;color:var(--green);border-color:#fff;min-height:76px;font-size:21px}
-.act .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);flex:none}
-.act.main .ic{background:var(--green);color:#fff}
-.act span.t{flex:1}
-.act .chev{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
-.stat .k{color:var(--muted);font-size:14px;font-weight:600}
-.stat .v{font-size:clamp(22px,6.4vw,30px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px;overflow-wrap:anywhere}
-.stat.wide{grid-column:1/-1}
-.pos{color:var(--moss)}.neg{color:var(--red)}
-h2{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:-.01em}
-h2 .aside{float:right;font-size:14px;font-weight:600;color:var(--muted);margin-top:4px}
-.payout .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0}
-.payout .row+.row{border-top:1px solid var(--line)}
-.payout .nm{font-weight:700;font-size:17px}
-.payout .pc{color:var(--muted);font-size:14px;margin-left:6px}
-.payout .amt{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.split{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:6px 0 10px;background:var(--panel2)}
-.split i{display:block;background:#fff}.split i+i{background:var(--moss)}
-.math{font-size:15px;color:var(--muted);margin-top:8px}
-.math div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}
-.math div.tot{color:#fff;font-weight:800;border-top:1px solid var(--line);margin-top:4px;padding-top:7px}
-.list{display:grid;gap:8px}
-.tx{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:left}
-.tx .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--panel2)}
-.tx .ic.sale{background:#fff;color:var(--green)}
-.tx .mid{flex:1}
-.tx .ttl{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .meta{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .r{text-align:right;flex:none}
-.tx .r b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
-.tx .r span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.tx.rev .ttl,.tx.rev .r b{text-decoration:line-through;opacity:.55}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px;background:var(--panel2);color:var(--muted);margin-left:6px;vertical-align:1px}
-.tag.red{background:rgba(255,171,154,.18);color:var(--red)}
-.day{color:var(--muted);font-size:14px;font-weight:700;margin:14px 2px 2px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
-.chip{flex:none;min-height:40px;padding:6px 16px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:15px}
-.chip[aria-pressed=true]{background:#fff;color:var(--green);border-color:#fff}
-.batch .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.batch .hd b{font-size:17px}
-.batch .hd span{color:var(--muted);font-size:14px;white-space:nowrap}
-.bar{height:8px;border-radius:5px;background:var(--panel2);margin:10px 0 8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--moss)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px}
-.facts div span{display:block;color:var(--muted);font-size:12px}
-.facts div b{font-variant-numeric:tabular-nums}
-.empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 20px;border-radius:15px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:17px}
-.btn.white{background:#fff;color:var(--green);border-color:#fff}
-.btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
-.btn.full{width:100%}
-.btn:disabled{opacity:.5}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-label.f{display:block;margin:0 0 14px}
-label.f>span{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:6px}
-.inp{display:flex;align-items:center;gap:8px;background:#fff;color:var(--green);border-radius:14px;padding:0 14px;min-height:56px}
-.inp input,.inp textarea,.inp select{flex:1;width:100%;border:0;background:transparent;color:var(--green);font-size:20px;font-weight:700;padding:12px 0;outline:0}
-.inp textarea{font-size:17px;font-weight:600;resize:vertical;min-height:52px}
-.inp.sm input,.inp.sm select{font-size:17px;font-weight:600}
-.inp em{font-style:normal;font-weight:700;opacity:.6}
-.inp:focus-within{box-shadow:0 0 0 3px var(--moss)}
-.calc{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px;border-radius:16px;background:var(--panel2);margin:2px 0 16px}
-.calc span{color:var(--muted);font-weight:700}
-.calc b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
-.err{color:var(--red);font-weight:700;font-size:15px;min-height:1.5em;margin:0 0 10px}
-.hint{color:var(--muted);font-size:14px;margin:-6px 0 14px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(14,36,24,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:54px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;border-radius:12px}
-nav.tabs a[aria-current=page]{color:#fff}
-nav.tabs a[aria-current=page] svg{background:#fff;color:var(--green);border-radius:9px}
-nav.tabs svg{width:40px;height:28px;padding:3px 9px}
-.sheet{position:fixed;inset:0;z-index:20;display:none;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
-.sheet.on{display:block;animation:up .22s ease-out}
-@keyframes up{from{transform:translateY(24px);opacity:.4}}
-.sheet .bar2{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
-.sheet .bar2 h3{flex:1;margin:0;font-size:20px;font-weight:800}
-.x{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
-.sheet .body{max-width:620px;margin:0 auto;padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
-.kv{display:grid;gap:0;margin:0 0 16px}
-.kv div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
-.kv div span{color:var(--muted)}
-.kv div b{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.hist{font-size:14px;color:var(--muted);margin:0 0 16px;padding-left:18px}
-.stack{display:grid;gap:10px}
-.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.who button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:17px;padding:8px}
-.who button[aria-pressed=true]{background:#fff;color:var(--green);border-color:#fff}
-.steps{margin:0;padding-left:22px;color:var(--muted)}
-.steps li{margin:4px 0}.steps b{color:#fff}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#fff;color:var(--green);font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none;max-width:calc(100vw - 32px);text-align:center}
-.toast.on{display:block}
-.note{color:var(--muted);font-size:13px;margin-top:10px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.sheet.on{animation:none}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
-<body>
+<body class="gated">
+<canvas id="bgfx" aria-hidden="true"></canvas>
+
 <header class="top">
-  <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 32C6 16 18 6 32 6s26 10 26 26c0 3-2 5-5 5H11c-3 0-5-2-5-5z" fill="#fff"/><circle cx="22" cy="20" r="4" fill="#0e2418"/><circle cx="38" cy="15" r="3" fill="#0e2418"/><circle cx="45" cy="26" r="3.5" fill="#0e2418"/><path d="M24 37h16l2 19c0 2-2 3-4 3H26c-2 0-4-1-4-3z" fill="#a9e2b2"/></svg>
+  <svg class="logo" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dff3e3"/></linearGradient></defs><path d="M6 33C6 17 18 8 32 8s26 9 26 25c0 3-2 5-5 5H11c-3 0-5-2-5-5z" fill="url(#cap)"/><circle cx="21" cy="24" r="4" fill="#0b2216"/><circle cx="36" cy="17" r="3" fill="#0b2216"/><circle cx="46" cy="28" r="3.5" fill="#0b2216"/><path d="M24 38h16l2 18c0 2-2 3-4 3H26c-2 0-4-1-4-3z" fill="#9be3ab"/></svg>
   <h1>Mushroom Manager</h1>
+  <span class="live" id="live" title="Sync status"><i></i><span id="live-t">Connecting</span></span>
 </header>
 
 <main>
   <div class="banner" id="banner" role="status"></div>
 
+  <!-- HOME -->
   <section data-view="home" class="on" aria-label="Dashboard">
-    <div class="hero">
-      <div class="lbl">Current inventory</div>
-      <div class="big" id="d-onhand">0<small>g</small></div>
-      <div class="sub" id="d-onhand-sub">Nothing on hand yet</div>
+    <div class="hero glass">
+      <canvas id="spores" aria-hidden="true"></canvas>
+      <div class="hero-in">
+        <div class="hero-txt">
+          <div class="lbl">Current inventory</div>
+          <div class="big"><span id="d-onhand">0</span><small>g</small></div>
+          <div class="sub" id="d-onhand-sub">Loading your books…</div>
+        </div>
+        <div class="ring" id="d-ring" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" id="d-ring-v" pathLength="100" stroke-dasharray="0 100"/></svg>
+          <div class="ring-t"><b id="d-ring-p">0%</b><span>left</span></div>
+        </div>
+      </div>
+      <div class="chips3" id="d-quick"></div>
     </div>
+
     <div class="acts">
-      <button class="act main" data-open="sale"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M17 7.5c0-2-2.2-3-5-3s-5 1.2-5 3.3c0 4.7 10 2.5 10 7.4 0 2.2-2.3 3.3-5 3.3s-5.2-1.2-5.2-3.3"/></svg></span><span class="t">Record sale</span><span class="chev">›</span></button>
-      <button class="act" data-open="purchase"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="t">Add purchase</span><span class="chev">›</span></button>
-      <button class="act" data-open="usage"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="t">Record usage</span><span class="chev">›</span></button>
+      <button class="act main" data-open="sale"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M17 7.5c0-2-2.2-3-5-3s-5 1.2-5 3.3c0 4.7 10 2.5 10 7.4 0 2.2-2.3 3.3-5 3.3s-5.2-1.2-5.2-3.3"/></svg></span><span class="t">Record sale<small>Grams and price, total adds itself</small></span></button>
+      <div class="acts2">
+        <button class="act" data-open="purchase"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="t">Add purchase</span></button>
+        <button class="act" data-open="usage"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="t">Record usage</span></button>
+      </div>
     </div>
 
-    <div class="grid">
-      <div class="card stat"><div class="k">Sales revenue</div><div class="v" id="d-rev">$0.00</div></div>
-      <div class="card stat"><div class="k">Gross profit</div><div class="v" id="d-gross">$0.00</div></div>
-      <div class="card stat"><div class="k">Remaining inventory</div><div class="v" id="d-left">0 g</div></div>
-      <div class="card stat"><div class="k">Grams purchased</div><div class="v" id="d-bought">0 g</div></div>
-      <div class="card stat"><div class="k">Grams sold</div><div class="v" id="d-sold">0 g</div></div>
-      <div class="card stat"><div class="k">Grams used</div><div class="v" id="d-used">0 g</div></div>
+    <div class="seg" id="d-period" role="tablist" aria-label="Period">
+      <span class="pill" aria-hidden="true"></span>
+      <button role="tab" data-p="7">7 days</button><button role="tab" data-p="30">30 days</button><button role="tab" data-p="90">90 days</button><button role="tab" data-p="all">All time</button>
     </div>
 
-    <h2>Partner payout</h2>
-    <div class="card payout" id="d-payout"></div>
+    <div class="kpis">
+      <div class="glass kpi"><div class="k">Sales revenue</div><div class="v" id="d-rev">$0.00</div><div class="d" id="d-rev-d"></div></div>
+      <div class="glass kpi"><div class="k">Gross profit</div><div class="v" id="d-gross">$0.00</div><div class="d" id="d-gross-d"></div></div>
+    </div>
 
-    <h2>Recent activity <a class="aside" href="#ledger" style="color:inherit">See all</a></h2>
+    <div class="glass chart-card">
+      <div class="chart-hd"><b id="c-title">Revenue and profit</b><span class="legend"><i class="lg-r"></i>Revenue <i class="lg-p"></i>Profit</span></div>
+      <div class="chart" id="c-main"></div>
+      <div class="tip" id="c-tip" hidden></div>
+    </div>
+
+    <div class="stats">
+      <div class="glass stat"><div class="k">Grams sold</div><div class="v" id="d-sold">0 g</div></div>
+      <div class="glass stat"><div class="k">Grams used</div><div class="v" id="d-used">0 g</div></div>
+      <div class="glass stat"><div class="k">Grams purchased</div><div class="v" id="d-bought">0 g</div></div>
+      <div class="glass stat"><div class="k">Profit margin</div><div class="v" id="d-margin">—</div></div>
+      <div class="glass stat"><div class="k">Avg price per gram</div><div class="v" id="d-avg">—</div></div>
+      <div class="glass stat"><div class="k">Remaining inventory</div><div class="v" id="d-left">0 g</div></div>
+    </div>
+
+    <h2>Partner payout <span class="aside">All time</span></h2>
+    <div class="glass payout" id="d-payout"></div>
+
+    <h2>Recent activity <a class="aside link" href="#ledger">See all</a></h2>
     <div class="list" id="d-recent"></div>
   </section>
 
+  <!-- INVENTORY -->
   <section data-view="stock" aria-label="Inventory">
-    <h2 style="margin-top:4px">Inventory</h2>
-    <div class="grid" style="margin-bottom:14px">
-      <div class="card stat"><div class="k">On hand</div><div class="v" id="s-onhand">0 g</div></div>
-      <div class="card stat"><div class="k">Value at cost</div><div class="v" id="s-value">$0.00</div></div>
-      <div class="card stat"><div class="k">Total spent</div><div class="v" id="s-spent">$0.00</div></div>
+    <h2 class="first">Inventory</h2>
+    <div class="kpis three">
+      <div class="glass kpi"><div class="k">On hand</div><div class="v" id="s-onhand">0 g</div></div>
+      <div class="glass kpi"><div class="k">Value at cost</div><div class="v" id="s-value">$0.00</div></div>
+      <div class="glass kpi"><div class="k">Total spent</div><div class="v" id="s-spent">$0.00</div></div>
+    </div>
+    <div class="glass chart-card">
+      <div class="chart-hd"><b>Grams on hand over time</b><span class="legend" id="s-days"></span></div>
+      <div class="chart" id="c-inv"></div>
     </div>
     <button class="btn white full" data-open="purchase">Add purchase</button>
-    <h2>Batches <span class="aside">Oldest is sold first</span></h2>
+    <h2>Batches <span class="aside">Oldest sells first</span></h2>
     <div class="list" id="s-batches"></div>
   </section>
 
+  <!-- HISTORY -->
   <section data-view="ledger" aria-label="Transaction history">
-    <h2 style="margin-top:4px">History</h2>
+    <h2 class="first">History <button class="aside link" id="l-export" type="button">Export CSV</button></h2>
+    <label class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="l-q" type="search" placeholder="Search notes, batches, partners" autocomplete="off" aria-label="Search history"></label>
     <div class="chips" id="l-chips" role="group" aria-label="Filter">
       <button class="chip" data-f="all" aria-pressed="true">All</button>
       <button class="chip" data-f="sale" aria-pressed="false">Sales</button>
       <button class="chip" data-f="purchase" aria-pressed="false">Purchases</button>
       <button class="chip" data-f="usage" aria-pressed="false">Usage</button>
+      <button class="chip" data-f="reversed" aria-pressed="false">Reversed</button>
     </div>
     <div id="l-list"></div>
   </section>
 
+  <!-- PARTNERS -->
   <section data-view="partners" aria-label="Partners">
-    <h2 style="margin-top:4px">Which partner are you?</h2>
-    <p class="hint" style="margin:0 0 10px">This marks every entry you make with your name.</p>
+    <h2 class="first">Which partner are you?</h2>
+    <p class="hint">This puts your name on every entry you make.</p>
     <div class="who" id="p-who"></div>
 
+    <h2>Payout breakdown <span class="aside">All time</span></h2>
+    <div class="glass payout" id="p-payout"></div>
+
     <h2>Names and split</h2>
-    <div class="card">
+    <div class="glass pad">
       <label class="f"><span>Partner 1 name</span><div class="inp sm"><input id="p-n1" maxlength="40" autocomplete="off"></div></label>
       <label class="f"><span>Partner 2 name</span><div class="inp sm"><input id="p-n2" maxlength="40" autocomplete="off"></div></label>
       <div class="row2">
         <label class="f"><span id="p-l1">Partner 1 share</span><div class="inp sm"><input id="p-pct" inputmode="decimal" autocomplete="off"><em>%</em></div></label>
-        <label class="f"><span id="p-l2">Partner 2 share</span><div class="inp sm" style="background:var(--panel2);color:#fff"><input id="p-pct2" readonly tabindex="-1" style="color:#fff"><em style="color:#fff">%</em></div></label>
+        <label class="f"><span id="p-l2">Partner 2 share</span><div class="inp sm ro"><input id="p-pct2" readonly tabindex="-1"><em>%</em></div></label>
       </div>
+      <input type="range" id="p-slider" min="0" max="100" step="1" aria-label="Partner 1 share">
       <div class="chips" id="p-presets"><button class="chip" data-p="50">50 / 50</button><button class="chip" data-p="60">60 / 40</button><button class="chip" data-p="70">70 / 30</button><button class="chip" data-p="40">40 / 60</button></div>
       <p class="err" id="p-err"></p>
       <button class="btn white full" id="p-save">Save names and split</button>
     </div>
 
-    <h2>Payout breakdown</h2>
-    <div class="card payout" id="p-payout"></div>
-
     <h2>Add your partner</h2>
-    <div class="card">
+    <div class="glass pad">
       <ol class="steps">
         <li>Send your partner this page's web address.</li>
         <li>They tap <b>Create account</b>, then the confirmation link in their email.</li>
@@ -238,49 +152,57 @@ nav.tabs svg{width:40px;height:28px;padding:3px 9px}
     </div>
 
     <h2>Put it on your Home Screen</h2>
-    <div class="card">
+    <div class="glass pad">
       <ol class="steps">
         <li>Open this page in <b>Safari</b> and sign in.</li>
         <li>Tap the <b>Share</b> button in Safari's toolbar.</li>
         <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
       </ol>
     </div>
+
     <h2>Your account</h2>
-    <div class="card"><p style="margin:0 0 12px">Signed in as <b id="me-email"></b></p><button class="btn full" id="signout">Sign out</button></div>
+    <div class="glass pad"><p class="me">Signed in as <b id="me-email"></b></p><button class="btn full" id="signout">Sign out</button></div>
     <p class="note">Gross profit is sales revenue minus what the sold and used mushrooms cost. Costs come from each batch's price per gram, oldest batch first.</p>
   </section>
 </main>
 
-<nav class="tabs" aria-label="Sections">
-  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</a>
-  <a href="#stock" data-tab="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 4-8 9-8s9 3 9 8c0 1-1 1.5-2 1.5H5c-1 0-2-.5-2-1.5z"/><path d="M9 13.5l-.5 6c0 .5.5 1 1 1h5c.5 0 1-.5 1-1l-.5-6"/></svg>Inventory</a>
-  <a href="#ledger" data-tab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>History</a>
-  <a href="#partners" data-tab="partners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3.5"/><circle cx="16.5" cy="9" r="2.8"/><path d="M2.5 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.3c3.2-.4 6.5 1.6 6.5 5.7"/></svg>Partners</a>
+<nav class="tabs glass" aria-label="Sections">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="#stock" data-tab="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 4-8 9-8s9 3 9 8c0 1-1 1.5-2 1.5H5c-1 0-2-.5-2-1.5z"/><path d="M9 13.5l-.5 6c0 .5.5 1 1 1h5c.5 0 1-.5 1-1l-.5-6"/></svg><span>Inventory</span></a>
+  <button class="fab" id="fab" aria-label="New entry"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <a href="#ledger" data-tab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>History</span></a>
+  <a href="#partners" data-tab="partners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="3.5"/><circle cx="16.5" cy="9" r="2.8"/><path d="M2.5 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.3c3.2-.4 6.5 1.6 6.5 5.7"/></svg><span>Partners</span></a>
 </nav>
 
+<div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="grab" id="sh-grab"><i></i></div>
   <div class="bar2"><h3 id="sh-title"></h3><button class="x" id="sh-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="body" id="sh-body"></div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-undo" hidden>Undo</button></div>
+
 <div class="gate" id="gate" hidden data-mode="in">
   <div class="in">
-    <div class="logo"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 32C6 16 18 6 32 6s26 10 26 26c0 3-2 5-5 5H11c-3 0-5-2-5-5z" fill="#fff"/><circle cx="22" cy="20" r="4" fill="#0e2418"/><circle cx="38" cy="15" r="3" fill="#0e2418"/><circle cx="45" cy="26" r="3.5" fill="#0e2418"/><path d="M24 37h16l2 19c0 2-2 3-4 3H26c-2 0-4-1-4-3z" fill="#a9e2b2"/></svg><b>Mushroom Manager</b></div>
-    <h2 id="g-title">Sign in</h2>
-    <p class="msg" id="g-msg" role="status"></p>
-    <form id="g-form" novalidate>
-      <label class="f"><span>Email</span><div class="inp sm"><input id="g-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></div></label>
-      <label class="f"><span>Password</span><div class="inp sm"><input id="g-pass" type="password" autocomplete="current-password"></div></label>
-      <button class="btn white full" id="g-go" type="submit">Sign in</button>
-      <button class="linkbtn" id="g-switch" type="button">New here? Create an account</button>
-    </form>
+    <div class="logo-lg"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 33C6 17 18 8 32 8s26 9 26 25c0 3-2 5-5 5H11c-3 0-5-2-5-5z" fill="#fff"/><circle cx="21" cy="24" r="4" fill="#0b2216"/><circle cx="36" cy="17" r="3" fill="#0b2216"/><circle cx="46" cy="28" r="3.5" fill="#0b2216"/><path d="M24 38h16l2 18c0 2-2 3-4 3H26c-2 0-4-1-4-3z" fill="#9be3ab"/></svg></div>
+    <h2 class="gt">Mushroom Manager</h2>
+    <p class="gs">Your books, live on both phones.</p>
+    <div class="glass pad">
+      <h3 id="g-title">Sign in</h3>
+      <p class="msg" id="g-msg" role="status"></p>
+      <form id="g-form" novalidate>
+        <label class="f"><span>Email</span><div class="inp sm"><input id="g-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></div></label>
+        <label class="f"><span>Password</span><div class="inp sm"><input id="g-pass" type="password" autocomplete="current-password"></div></label>
+        <button class="btn white full" id="g-go" type="submit">Sign in</button>
+        <button class="linkbtn" id="g-switch" type="button">New here? Create an account</button>
+      </form>
+    </div>
   </div>
 </div>
 
-
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
-<script src="store.js"></script>
-<script type="module" src="app.js"></script>
+<script src="store.js?v=2"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
