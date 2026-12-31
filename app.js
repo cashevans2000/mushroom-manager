@@ -1,6 +1,6 @@
 import { fmtMoney, fmtGrams, fmtMills, parseGrams, parseCents, parseMills, saleCents,
   costPerGramMills, replay, check, onHandAt, sortTx, periodStats, dailySeries, inventorySeries,
-  daysOfStock, daysAgoISO, dayKey } from './ledger.js?v=2';
+  daysOfStock, daysAgoISO, dayKey } from './ledger.js?v=3';
 
 {
 const $ = id => document.getElementById(id);
@@ -135,10 +135,13 @@ function drawRevenue() {
   const days = S.period === 'all' ? Math.max(7, spanDays()) : Number(S.period);
   const ser = dailySeries(S.txns, S.r, Math.min(days, 366));
   const any = ser.some(p => p.revenue || p.profit);
+  // running totals make a smooth climb instead of daily spikes
+  let cr = 0, cp = 0;
+  for (const p of ser) { cr += p.revenue; cp += p.profit; p.cumR = cr; p.cumP = cp; }
   if (!any) { el.innerHTML = `<div class="empty-chart">${S.ready ? 'Sales will chart here as you record them.' : ''}</div>`; $('c-tip').hidden = true; return; }
   const padL = 40, padR = 8, padT = 10, padB = 22, iw = w - padL - padR, ih = h - padT - padB;
-  const max = Math.max(1, ...ser.map(p => p.revenue), ...ser.map(p => p.profit));
-  const min = Math.min(0, ...ser.map(p => p.profit));
+  const max = Math.max(1, ...ser.map(p => p.cumR), ...ser.map(p => p.cumP));
+  const min = Math.min(0, ...ser.map(p => p.cumP));
   const x = i => padL + (ser.length === 1 ? iw / 2 : i * iw / (ser.length - 1));
   const y = v => padT + ih - (v - min) / (max - min) * ih;
   const path = key => ser.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[key]).toFixed(1)).join(' ');
@@ -149,11 +152,11 @@ function drawRevenue() {
     <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9f5d2" stop-opacity=".45"/><stop offset="1" stop-color="#c9f5d2" stop-opacity="0"/></linearGradient></defs>
     ${ticks.map(t => `<line class="grid" x1="${padL}" x2="${w - padR}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${padL - 6}" y="${y(t) + 4}" text-anchor="end">${esc(moneyShort(Math.round(t)))}</text>`).join('')}
     ${labelsAt.map((i, n) => `<text class="ax" x="${x(i)}" y="${h - 4}" text-anchor="${n === 0 ? 'start' : n === 2 ? 'end' : 'middle'}">${esc(fmtDay(ser[i].day))}</text>`).join('')}
-    <path d="${path('revenue')} L${x(ser.length - 1)} ${y(min)} L${x(0)} ${y(min)} Z" fill="url(#gr)"/>
-    <path class="line-r draw" d="${path('revenue')}" style="--len:${Math.ceil(iw * 3)}"/>
-    <path class="line-p" d="${path('profit')}"/>
-    <line class="scrub" id="c-scrub" y1="${padT}" y2="${padT + ih}" x1="-10" x2="-10"/>
-    <circle class="dot" id="c-dot" r="5" cx="-10" cy="-10"/>
+    <path d="${path('cumR')} L${x(ser.length - 1)} ${y(min)} L${x(0)} ${y(min)} Z" fill="url(#gr)"/>
+    <path class="line-r draw" d="${path('cumR')}" style="--len:${Math.ceil(iw * 3)}"/>
+    <path class="line-p" d="${path('cumP')}"/>
+    <line class="scrub" id="c-scrub" y1="${padT}" y2="${padT + ih}" x1="0" x2="0" opacity="0"/>
+    <circle class="dot" id="c-dot" r="5" cx="0" cy="0" opacity="0"/>
   </svg>`;
   const tip = $('c-tip'), svg = el.firstChild;
   const move = e => {
@@ -161,12 +164,13 @@ function drawRevenue() {
     const i = Math.max(0, Math.min(ser.length - 1, Math.round((px - padL) / (iw / Math.max(1, ser.length - 1)))));
     const p = ser[i];
     $('c-scrub').setAttribute('x1', x(i)); $('c-scrub').setAttribute('x2', x(i));
-    $('c-dot').setAttribute('cx', x(i)); $('c-dot').setAttribute('cy', y(p.revenue));
+    $('c-dot').setAttribute('cx', x(i)); $('c-dot').setAttribute('cy', y(p.cumR));
+    $('c-scrub').setAttribute('opacity', 1); $('c-dot').setAttribute('opacity', 1);
     tip.hidden = false; tip.style.left = Math.max(70, Math.min(w - 50, x(i) + 12)) + 'px';
-    tip.innerHTML = `<span>${esc(fmtDay(p.day))}</span>${esc(fmtMoney(p.revenue))} sales · ${esc(fmtMoney(p.profit))} profit`;
+    tip.innerHTML = `<span>${esc(fmtDay(p.day))}: ${esc(fmtMoney(p.revenue))} in sales</span>${esc(fmtMoney(p.cumR))} sales · ${esc(fmtMoney(p.cumP))} profit so far`;
     if (S.lastScrub !== i) { S.lastScrub = i; buzz(4); }
   };
-  const end = () => { tip.hidden = true; $('c-scrub').setAttribute('x1', -10); $('c-scrub').setAttribute('x2', -10); $('c-dot').setAttribute('cx', -10); };
+  const end = () => { tip.hidden = true; $('c-scrub').setAttribute('opacity', 0); $('c-dot').setAttribute('opacity', 0); };
   svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
   svg.addEventListener('pointerleave', end); svg.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setTimeout(end, 1200); });
 }
@@ -220,7 +224,7 @@ function render() {
   $('d-gross-d').textContent = p.marginBp != null ? `${(p.marginBp / 100).toFixed(1)}% margin` : '';
   countTo($('d-sold'), p.soldMg, fmtGrams); countTo($('d-used'), p.usedMg, fmtGrams); countTo($('d-bought'), p.boughtMg, fmtGrams);
   $('d-margin').textContent = p.marginBp != null ? (p.marginBp / 100).toFixed(1) + '%' : '—';
-  $('d-avg').textContent = p.avgMills != null ? fmtMills(p.avgMills) : '—';
+  $('d-avg').textContent = p.avgMills != null ? fmtMoney(Math.round(p.avgMills / 10)) : '—';
   countTo($('d-left'), r.onHand, fmtGrams);
   for (const b of document.querySelectorAll('#d-period button')) b.setAttribute('aria-selected', String(b.dataset.p === S.period));
   const idx = ['7', '30', '90', 'all'].indexOf(S.period);
